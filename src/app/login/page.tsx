@@ -126,7 +126,7 @@ function Signin() {
     "mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20";
 
   return (
-    <form className="flex-col gap-4 flex space-y-4">
+    <form onSubmit={handleLogin} className="flex-col gap-4 flex space-y-4">
       {/* Username */}
       <div className="flex flex-col gap-1">
         Email
@@ -172,7 +172,7 @@ function Signin() {
 
       {/* Login button */}
       <SubmitButton
-        onClick={() => handleLogin}
+        type="submit"
         className="bg-[#2E7D52] text-sm flex w-full py-2.5 rounded-lg justify-center text-white cursor-pointer hover:bg-[#2c6446] transition-all">
         Sign in
       </SubmitButton>
