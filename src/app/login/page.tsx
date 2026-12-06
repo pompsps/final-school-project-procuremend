@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-import { Datatype } from "next/font/google";
-
 import { useRouter } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/client";
 import { AuthShell } from "@/src/components/AuthShell";

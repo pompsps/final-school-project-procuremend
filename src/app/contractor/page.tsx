@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/client";
 
 import Overview from "./pages/overview";
-import { Procurements } from "./pages/procurements";
+import Procurements from "./pages/procurements";
 import { ProjectStatus } from "./pages/project-status";
 import { PurchaseOrders } from "./pages/purchaseorder";
 import Sidebar from "@/src/components/sidebar";
+import PageLoading from "@/src/components/page-loading";
+import Loading from "./loading";
 
 type Contractor = {
   contractor_id: number;
@@ -30,17 +32,17 @@ export default function ContractorPage() {
     {
       id: 2,
       component: <Procurements />,
-      title: "Overview",
+      title: "Procurements",
     },
     {
       id: 3,
-      component: <ProjectStatus />,
-      title: "Overview",
+      component: <PurchaseOrders />,
+      title: "Purchase Orders",
     },
     {
       id: 4,
-      component: <PurchaseOrders />,
-      title: "Overview",
+      component: <ProjectStatus />,
+      title: "Project Status",
     },
   ];
 
@@ -70,7 +72,7 @@ export default function ContractorPage() {
     router.refresh();
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <Loading />;
 
   return (
     <div className="flex h-dvh w-full">

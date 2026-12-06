@@ -4,6 +4,7 @@ import { POChart, ProcurementChart } from "@/src/components/chart";
 import { createClient } from "@/src/lib/supabase/client";
 import { Suspense } from "react";
 import { useEffect, useState } from "react";
+import PageLoading from "@/src/components/page-loading";
 
 import {
   ContractRow,
@@ -11,7 +12,7 @@ import {
   PORow,
   ProcurementRow,
 } from "@/src/lib/getData";
-import { ProcurementOverview } from "./procurements";
+import Procurements from "./procurements";
 
 const supabase = createClient();
 
@@ -83,7 +84,7 @@ export default function Overview() {
     load();
   }, []);
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <PageLoading />;
 
   const list = [
     { id: 1, content: <ActiveProjects contracts={contracts} /> },
@@ -139,7 +140,7 @@ export default function Overview() {
 
   return (
     <div className="w-full grid grid-cols-4 gap-2">
-      <div className="col-span-3 mb-5">
+      <div className="col-span-3 mb-5 gap-2 flex flex-col">
         <p className="text-3xl font-bold">
           Good day! {contractor?.contractor_name}{" "}
         </p>
@@ -151,7 +152,7 @@ export default function Overview() {
       <div className="grid grid-cols-2 col-span-4 lg:grid-cols-4 w-full gap-2 text-sm text-(--forest-deep)">
         {list.map((l) => {
           return (
-            <div key={l.id} className=" flex flex-col">
+            <div key={l.id} className="flex flex-col ">
               {l.content}
             </div>
           );
@@ -168,7 +169,7 @@ export default function Overview() {
         );
       })}
       <div className="col-span-4">
-        <ProcurementOverview />
+        <Procurements />
       </div>
     </div>
   );
@@ -177,7 +178,7 @@ export default function Overview() {
 function ActiveProjects({ contracts }: { contracts: ContractRow[] }) {
   return (
     <div className="p-2 border border-[#162222]/20 rounded grid grid-rows-3 gap-4">
-      <div className="text-xs">
+      <div className="text-sm">
         <p>ACTIVE CONTRACTS</p>
       </div>
       <div className="font-bold text-xl">
@@ -210,7 +211,7 @@ function ActivePOs({ purchaseOrder }: { purchaseOrder: PORow[] }) {
 
   return (
     <div className="p-2 border border-[#162222]/20 rounded grid grid-rows-3 gap-4">
-      <div className="text-xs">
+      <div className="text-sm">
         <p>PURCHASE ORDERS</p>
       </div>
       <div className="font-bold text-xl">
@@ -222,11 +223,13 @@ function ActivePOs({ purchaseOrder }: { purchaseOrder: PORow[] }) {
 }
 
 function ProcurementsTab({ request }: { request: ProcurementRow[] }) {
-  const needsReview = request.filter((r) => r.status === "requested").length;
+  const needsReview = request.filter(
+    (r) => r.status === "requested" || r.status === "quoted",
+  ).length;
 
   return (
     <div className="p-2 border border-[#162222]/20 rounded grid grid-rows-3 gap-4">
-      <div className="text-xs">
+      <div className="text-sm">
         <p>PROCUREMENTS</p>
       </div>
       <div className="font-bold text-xl">
@@ -248,13 +251,13 @@ function ProcurementAmount({ request }: { request: ProcurementRow[] }) {
   });
   return (
     <div className="p-2 border border-[#162222]/20 rounded grid grid-rows-3 gap-4">
-      <div className="text-xs">
+      <div className="text-sm">
         <p>OVERALL PROCUREMENT AMOUNT</p>
       </div>
       <div className="font-bold text-xl">{formatted}</div>
       <div className="flex">
         {new Set(request.filter((r) => r.status === "requested")).size} needs
-        your review.
+        your priority.
       </div>
     </div>
   );

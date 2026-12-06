@@ -31,6 +31,7 @@ export type ProcurementRow = {
   status: string;
   estimated_cost: number;
   created_at: string;
+  updated_at: string;
   quoted_amount: number;
   needed_by: number;
   developer_table: { developer_name: string } | null;
