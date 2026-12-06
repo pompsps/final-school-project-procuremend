@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Login from "../src/login";
-import App from "../src/contractors-table";
+import Login from "./login/page";
 
 export default function Home() {
   return (
