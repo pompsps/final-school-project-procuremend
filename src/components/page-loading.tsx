@@ -15,7 +15,7 @@ export default function PageLoading() {
     <div
       role="status"
       aria-live="polite"
-      className="grid w-full grid-cols-4 gap-2">
+      className="grid w-full grid-cols-4 gap-2 animate-pulse">
       <span className="sr-only">Loading your workspace...</span>
 
       {/* greeting */}

@@ -11,62 +11,50 @@ import {
   ContractorRow,
   PORow,
   ProcurementRow,
+  counterpartSelect,
+  ownerColumn,
 } from "@/src/lib/getData";
-import Procurements, { ProcurementTable } from "./procurements";
+import { OverviewProcurementTable } from "./procurements";
+import { useAccount } from "@/src/components/app-shell";
 
 const supabase = createClient();
 
 export default function Overview() {
+  const account = useAccount();
   const [purchaseOrder, setPurchaseOrder] = useState<PORow[]>([]);
   const [contracts, setContracts] = useState<ContractRow[]>([]);
   const [request, setRequest] = useState<ProcurementRow[]>([]);
   const [procurements, setProcurements] = useState<ProcurementRow[]>([]);
-  const [contractor, setContractor] = useState<ContractorRow | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!account) return;
     async function load() {
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-
-        const { data: profile, error } = await supabase
-          .from("contractor_table")
-          .select("contractor_id, contractor_name")
-          .eq("auth_user_id", user.id)
-          .maybeSingle<ContractorRow>();
-        if (error) console.error(error);
-        if (!profile) return;
-
-        setContractor(profile);
-        const id = profile.contractor_id;
-
         // all three run at the same time
         const [c, po, pr] = await Promise.all([
           supabase
             .from("contracts")
             .select(
-              "contract_id, title, status, due_date, developer_table(developer_name)",
+              `contract_id, title, status, due_date, ${counterpartSelect(account!.role)}`,
             )
-            .eq("contractor_id", id)
+            .eq("contractor_id", account!.id)
             .order("created_at", { ascending: false })
             .returns<ContractRow[]>(),
           supabase
             .from("purchase_orders")
             .select(
-              "po_id, po_number, title, status, order_date, total_amount, expected_delivery_date, developer_table(developer_name)",
+              `po_id, po_number, title, status, order_date, total_amount, expected_delivery_date, ${counterpartSelect(account!.role)}`,
             )
-            .eq("contractor_id", id)
+            .eq("contractor_id", account!.id)
             .order("created_at", { ascending: false })
             .returns<PORow[]>(),
           supabase
             .from("procurement_requests")
             .select(
-              "request_id, request_number, title, category, created_at, status, estimated_cost, quoted_amount, needed_by, developer_table(developer_name)",
+              `request_id, request_number, title, category, created_at, status, estimated_cost, quoted_amount, needed_by, ${counterpartSelect(account!.role)}`,
             )
-            .eq("contractor_id", id)
+            .eq(ownerColumn(account!.role), account!.id)
             .order("created_at", { ascending: false })
             .returns<ProcurementRow[]>(),
         ]);
@@ -84,7 +72,7 @@ export default function Overview() {
       }
     }
     load();
-  }, []);
+  }, [account]);
 
   if (loading) return <PageLoading />;
 
@@ -98,7 +86,7 @@ export default function Overview() {
   const PObyMonth = purchaseOrder
     .filter((po) => po.status !== "cancelled" && po.status !== "draft")
     .reduce<Record<string, number>>((acc, po) => {
-      const key = po.order_date.slice(0, 7); // "2026-09"
+      const key = po.order_date!.slice(0, 7); // "2026-09"
       acc[key] = (acc[key] ?? 0) + Number(po.total_amount ?? 0);
       return acc;
     }, {});
@@ -143,9 +131,7 @@ export default function Overview() {
   return (
     <div className="w-full grid grid-cols-4 gap-2">
       <div className="col-span-3 mb-5 gap-2 flex flex-col">
-        <p className="text-3xl font-bold">
-          Good day! {contractor?.contractor_name}{" "}
-        </p>
+        <p className="text-3xl font-bold">Good day! {account!.name} </p>
         <p className="text-sm">
           Here&apos;s what&apos;s currently happening across your projects
           today.
@@ -171,7 +157,7 @@ export default function Overview() {
         );
       })}
       <div className="col-span-4">
-        <ProcurementTable procurements={procurements} />
+        <OverviewProcurementTable procurements={procurements} />
       </div>
     </div>
   );
