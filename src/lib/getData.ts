@@ -3,6 +3,11 @@ export type ContractorRow = {
   contractor_name: string;
 };
 
+export type DeveloperRow = {
+  developer_id: number;
+  developer_name: string;
+};
+
 export type ContractRow = {
   contract_id: number;
   title: string;
@@ -21,6 +26,18 @@ export type PORow = {
   expected_delivery_date: number;
   notes: string;
   total_amount: number;
+  purchase_order_items: POItem[];
+  developer_table: { developer_name: string } | null;
+};
+
+export type POItem = {
+  item_id: number;
+  item_description: string;
+  unit: string | null;
+  quantity: number;
+  unit_price: number;
+  quantity_received: number;
+  line_total: number;
 };
 
 export type ProcurementRow = {

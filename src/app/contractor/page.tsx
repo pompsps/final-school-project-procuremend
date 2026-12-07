@@ -78,7 +78,7 @@ export default function ContractorPage() {
     <div className="flex h-dvh w-full">
       <Sidebar setPage={setPage} />
       <div className="min-w-0 w-full">
-        <div className="p-5 pl-10 h-full overflow-auto">
+        <div className="p-5 px-20 h-full overflow-auto">
           {PAGES.map((p, i) => (
             <div key={p.id}>
               {i < PAGES.length && (

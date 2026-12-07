@@ -12,7 +12,7 @@ import {
   PORow,
   ProcurementRow,
 } from "@/src/lib/getData";
-import Procurements from "./procurements";
+import Procurements, { ProcurementTable } from "./procurements";
 
 const supabase = createClient();
 
@@ -20,6 +20,7 @@ export default function Overview() {
   const [purchaseOrder, setPurchaseOrder] = useState<PORow[]>([]);
   const [contracts, setContracts] = useState<ContractRow[]>([]);
   const [request, setRequest] = useState<ProcurementRow[]>([]);
+  const [procurements, setProcurements] = useState<ProcurementRow[]>([]);
   const [contractor, setContractor] = useState<ContractorRow | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -77,6 +78,7 @@ export default function Overview() {
         setContracts(c.data ?? []);
         setPurchaseOrder(po.data ?? []);
         setRequest(pr.data ?? []);
+        setProcurements(pr.data ?? []);
       } finally {
         setLoading(false); // runs even on an early return or an error
       }
@@ -169,7 +171,7 @@ export default function Overview() {
         );
       })}
       <div className="col-span-4">
-        <Procurements />
+        <ProcurementTable procurements={procurements} />
       </div>
     </div>
   );

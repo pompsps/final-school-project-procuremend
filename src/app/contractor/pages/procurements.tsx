@@ -160,7 +160,7 @@ const columns: {
   },
 ];
 
-function ProcurementTable({
+export function ProcurementTable({
   procurements,
 }: {
   procurements: ProcurementRow[];
@@ -208,7 +208,7 @@ function ProcurementTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-sm gap-2 ">
           <thead>
             <tr className="border-b text-xs uppercase">
               {columns.map((c) => (
@@ -229,9 +229,11 @@ function ProcurementTable({
               </tr>
             ) : (
               visible.map((p) => (
-                <tr key={p.request_id} className="border-b last:border-0">
+                <tr
+                  key={p.request_id}
+                  className="border-b last:border-0 hover:bg-(--muted) ">
                   {columns.map((c) => (
-                    <td key={c.header} className="p-2 align-top">
+                    <td key={c.header} className="p-2 align-top ">
                       {c.render(p)}
                     </td>
                   ))}

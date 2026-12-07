@@ -114,9 +114,9 @@ export default function Navbar({ setPage }: { setPage: any }) {
   }
 
   return (
-    <div className="w-80 bg-foreground h-full p-5 gap-5 flex flex-col justify-between">
-      <p className="font-display text-2xl text-white">Procuremend.</p>
-      <div className="my-3 flex items-center gap-3 rounded border border-white/15 p-3 min-w-0">
+    <div className="w-64 bg-foreground h-full p-5 gap-5 flex flex-col justify-between">
+      <p className=" text-2xl text-white">Procuremend.</p>
+      <div className="my-3 flex items-center gap-3 rounded border border-white/15 p-2 min-w-0 w-full">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-(--canvas) font-semibold text-foreground ">
           {account ? account.name.charAt(0).toUpperCase() : ""}
         </div>
