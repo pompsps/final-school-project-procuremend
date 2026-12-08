@@ -31,9 +31,6 @@ export type ContractRow = Counterparty & {
   description: string | null;
   status: string;
   due_date: string | null;
-  progress_stage: string | null;
-  progress_updated_at: string | null;
-  contract_progress_log?: ProgressLog[];
   purchase_orders?: PORow[];
 };
 
@@ -51,14 +48,15 @@ export type PORow = Counterparty & {
   po_id: number;
   po_number: string;
   title: string;
-  description: string;
+  description: string | null;
   status: string;
   order_date: string | null; // dates arrive as "2026-09-30" strings
   expected_delivery_date: string | null;
   notes: string | null;
   total_amount: number;
   purchase_order_items?: POItem[];
-  contracts?: ContractRow[];
+  progress_stage?: string | null;
+  po_progress_log?: ProgressLog[];
 };
 
 export type ProcurementRow = Counterparty & {
@@ -66,7 +64,6 @@ export type ProcurementRow = Counterparty & {
   request_number: string;
   title: string;
   category: string | null;
-  description: string;
   status: string;
   estimated_cost: number | null;
   quoted_amount: number | null;
@@ -75,25 +72,6 @@ export type ProcurementRow = Counterparty & {
   updated_at: string | null;
 };
 
-export type QuotationRow = {
-  quotation_id: number;
-  quotation_number: string;
-  total_amount: number;
-  valid_until: string;
-  notes: string;
-  status: string;
-  created_at: string | null;
-  updated_at: string | null;
-  quotation_items: QuotationItems[];
-};
-export type QuotationItems = {
-  item_id: number;
-  item_description: string | null;
-  unit: string | null;
-  quantity: number;
-  unit_price: number;
-  line_total: number | null;
-};
 // ---------- role helpers ----------
 
 /** Which column ties a row to the logged-in account. */
@@ -119,4 +97,4 @@ export const counterpartLabel = (role: Role) =>
 
 /** The procurement status that is waiting on THIS role to act. */
 export const awaitingStatus = (role: Role) =>
-  role === "developer" ? "closed" : "open";
+  role === "developer" ? "quoted" : "requested";

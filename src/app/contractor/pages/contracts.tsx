@@ -10,7 +10,7 @@ import {
 import { createClient } from "@/src/lib/supabase/client";
 import { useAccount } from "@/src/components/app-shell";
 import PageLoading from "@/src/components/page-loading";
-import ContractProgress from "@/src/components/contract-progress";
+import POProgress, { STAGES } from "@/src/components/po-progress";
 import { useEffect, useState } from "react";
 
 const supabase = createClient();
@@ -54,10 +54,10 @@ export function Contracts() {
         const { data, error } = await supabase
           .from("contracts")
           .select(
-            `contract_id, title, status, description, due_date, progress_stage, progress_updated_at, ${counterpartSelect(role)},
-             contract_progress_log(log_id, stage, note, changed_at),
+            `contract_id, title, status, description, due_date, ${counterpartSelect(role)},
              purchase_orders(po_id, po_number, title, status, description, notes,
-               order_date, expected_delivery_date, total_amount,
+               order_date, expected_delivery_date, total_amount, progress_stage,
+               po_progress_log(log_id, stage, note, changed_at),
                purchase_order_items(item_id, item_description))`,
           )
           .eq(ownerColumn(role), id)
@@ -197,6 +197,23 @@ function ContractCard({
     .filter((po) => po.status !== "cancelled")
     .reduce((sum, po) => sum + Number(po.total_amount ?? 0), 0);
 
+  // The contract's overall progress is not stored: it is the EARLIEST stage among its
+  // active POs (draft and cancelled ones don't count yet).
+  const tracked = orders.filter(
+    (po) => po.status !== "cancelled" && po.status !== "draft",
+  );
+  const completedCount = tracked.filter(
+    (po) => po.progress_stage === "completed",
+  ).length;
+  const earliest = tracked.length
+    ? Math.min(
+        ...tracked.map((po) =>
+          STAGES.findIndex((s) => s.key === po.progress_stage),
+        ),
+      )
+    : -1;
+  const overallLabel = earliest < 0 ? "Not started" : STAGES[earliest].label;
+
   const summary = [
     { label: "STATUS", content: statusLabel(contract.status) },
     { label: "DUE DATE", content: fmtDate(contract.due_date) },
@@ -213,12 +230,6 @@ function ContractCard({
         <div className="text-sm">Contract #{contract.contract_id}</div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <span className="text-xs opacity-60">Description</span>
-        <p className="whitespace-pre-wrap text-sm">
-          {contract.description ?? "-"}
-        </p>
-      </div>
       <div className="grid w-full grid-cols-3 overflow-auto rounded-2xl border border-[#162222]/20">
         {summary.map((s) => (
           <div
@@ -230,16 +241,21 @@ function ContractCard({
         ))}
       </div>
 
-      {/* key resets the note box when you switch contracts */}
-      <ContractProgress
-        key={contract.contract_id}
-        contractId={contract.contract_id}
-        contractStatus={contract.status}
-        stage={contract.progress_stage ?? null}
-        log={contract.contract_progress_log ?? []}
-        role={account.role}
-        onChanged={onChanged}
-      />
+      <div className="flex items-baseline justify-between gap-2 rounded border border-[#162222]/20 p-3 text-sm">
+        <span className="opacity-60">Overall progress</span>
+        <span>
+          {tracked.length === 0
+            ? "No active purchase orders yet"
+            : `${overallLabel} · ${completedCount} of ${tracked.length} purchase orders completed`}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="text-xs opacity-60">Description</span>
+        <p className="whitespace-pre-wrap text-sm">
+          {contract.description ?? "-"}
+        </p>
+      </div>
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium">Purchase orders ({orders.length})</p>
@@ -281,6 +297,16 @@ function ContractCard({
                     .join(", ")}
                 </p>
               )}
+
+              {/* each PO has its OWN work stage and history */}
+              <POProgress
+                poId={po.po_id}
+                poStatus={po.status}
+                stage={po.progress_stage ?? null}
+                log={po.po_progress_log ?? []}
+                role={account.role}
+                onChanged={onChanged}
+              />
             </div>
           ))
         )}
