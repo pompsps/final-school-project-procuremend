@@ -140,7 +140,7 @@ export function Contracts() {
                         ? "border-[#2E7D52] bg-[#2E7D52]/5"
                         : "border-[#162222]/30"
                     }`}>
-                    <div className="min-w-0 pr-24">
+                    <div className="min-w-0 pr-24 flex flex-col gap-1">
                       <span className="text-xs opacity-60">
                         Contract #{c.contract_id}
                       </span>
