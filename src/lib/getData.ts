@@ -64,6 +64,7 @@ export type ProcurementRow = Counterparty & {
   request_number: string;
   title: string;
   category: string | null;
+  description: string;
   status: string;
   estimated_cost: number | null;
   quoted_amount: number | null;

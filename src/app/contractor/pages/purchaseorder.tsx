@@ -106,10 +106,8 @@ export function PurchaseOrders() {
         <div className="col-span-4 min-h-0">
           <div className="flex flex-1 h-full min-h-0 flex-col gap-5 rounded border border-[#162222]/20 p-4">
             <div className="flex shrink-0 flex-col gap-2">
-              <p>Purchase orders</p>
-              <p className="text-xs ">
-                Select an order to view scope and delivery
-              </p>
+              <p className="text-xl">Purchase Orders</p>
+              <p className="text-xs">Select to view scope and delivery!</p>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">

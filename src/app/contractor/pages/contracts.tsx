@@ -58,7 +58,7 @@ export function Contracts() {
              purchase_orders(po_id, po_number, title, status, description, notes,
                order_date, expected_delivery_date, total_amount, progress_stage,
                po_progress_log(log_id, stage, note, changed_at),
-               purchase_order_items(item_id, item_description))`,
+               purchase_order_items(item_id, item_description, unit, quantity, unit_price, line_total))`,
           )
           .eq(ownerColumn(role), id)
           .order("created_at", { ascending: false })
@@ -94,8 +94,8 @@ export function Contracts() {
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-2">
       <div className="mb-3 flex shrink-0 flex-col gap-2">
-        <p className="text-3xl font-bold">Contracts</p>
-        <p className="text-sm">Manage and update your contracts.</p>
+        <span className="text-3xl font-bold">Contracts</span>
+        <span className="text-sm">Manage and update your contracts.</span>
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[minmax(0,1fr)] gap-2">
@@ -103,10 +103,10 @@ export function Contracts() {
         <div className="col-span-4 min-h-0">
           <div className="flex h-full min-h-0 flex-col gap-5 rounded border border-[#162222]/20 p-4">
             <div className="flex shrink-0 flex-col gap-2">
-              <p className="text-xl">View Contract!</p>
-              <p className="text-xs">
+              <span className="text-xl">View Contract!</span>
+              <span className="text-xs">
                 Click a contract to view more information!
-              </p>
+              </span>
             </div>
 
             <div className="flex shrink-0 flex-wrap justify-between gap-2 border-y border-[#162222]/20 py-2">
@@ -141,18 +141,18 @@ export function Contracts() {
                         : "border-[#162222]/30"
                     }`}>
                     <div className="min-w-0 pr-24">
-                      <p className="text-xs opacity-60">
+                      <span className="text-xs opacity-60">
                         Contract #{c.contract_id}
-                      </p>
-                      <p className="text-sm font-bold">{c.title}</p>
-                      <p className="text-xs opacity-60">
+                      </span>
+                      <span className="text-sm font-bold">{c.title}</span>
+                      <span className="text-xs opacity-60">
                         {counterpartName(c, account.role)}
-                      </p>
+                      </span>
                     </div>
-                    <p className="text-xs">
+                    <span className="text-xs">
                       {c.purchase_orders?.length ?? 0} purchase order
                       {(c.purchase_orders?.length ?? 0) === 1 ? "" : "s"}
-                    </p>
+                    </span>
                     <span className="absolute right-0 top-0 m-2 rounded bg-black/5 px-2 py-0.5 text-xs capitalize">
                       {statusLabel(c.status)}
                     </span>
@@ -224,8 +224,10 @@ function ContractCard({
     <div className="flex flex-col gap-3 rounded border border-[#162222]/20 p-4">
       <div className="flex w-full justify-between">
         <div>
-          <p className="text-lg">{contract.title}</p>
-          <p className="text-sm">{counterpartName(contract, account.role)}</p>
+          <span className="text-lg">{contract.title}</span>
+          <span className="text-sm">
+            {counterpartName(contract, account.role)}
+          </span>
         </div>
         <div className="text-sm">Contract #{contract.contract_id}</div>
       </div>
@@ -235,8 +237,8 @@ function ContractCard({
           <div
             key={s.label}
             className="border-r border-[#162222]/20 px-2 py-5 text-sm last:border-0">
-            <p className="text-xs opacity-60">{s.label}</p>
-            <p className="capitalize">{s.content}</p>
+            <span className="text-xs opacity-60">{s.label}</span>
+            <span className="capitalize">{s.content}</span>
           </div>
         ))}
       </div>
@@ -252,37 +254,40 @@ function ContractCard({
 
       <div className="flex flex-col gap-1">
         <span className="text-xs opacity-60">Description</span>
-        <p className="whitespace-pre-wrap text-sm">
+        <span className="whitespace-pre-wrap text-sm">
           {contract.description ?? "-"}
-        </p>
+        </span>
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium">Purchase orders ({orders.length})</p>
+        <span className="text-sm font-medium">
+          Purchase orders ({orders.length})
+        </span>
 
         {orders.length === 0 ? (
-          <p className="text-sm opacity-60">
+          <span className="text-sm opacity-60">
             No purchase orders under this contract yet.
-          </p>
+          </span>
         ) : (
           orders.map((po) => (
             <div
               key={po.po_id}
-              className="flex flex-col gap-1 rounded border border-[#162222]/20 p-3 text-sm">
+              className={`flex flex-col rounded border border-[#162222]/20 p-3 text-sm gap-2 ${statusLabel(po.status) === "completed" && `outline-2 outline-green-300`}`}>
               <div className="flex justify-between gap-2">
-                <p>
-                  <span className="opacity-60">{po.po_number}</span> -{" "}
-                  {po.title}
-                </p>
-                <span className="shrink-0 rounded bg-black/5 px-2 py-0.5 text-xs capitalize">
+                <span>
+                  <span className="opacity-60">{po.po_number}</span>
+                </span>
+                <span
+                  className={`shrink-0 rounded bg-black/5 px-2 py-0.5 text-xs capitalize ${statusLabel(po.status) === "completed" && `bg-green-300`}`}>
                   {statusLabel(po.status)}
                 </span>
               </div>
+              <span className="font-bold">{po.title}</span>
 
-              <p className="text-xs opacity-60">
+              <span className="text-xs opacity-60">
                 Ordered {fmtDate(po.order_date)} · Expected{" "}
                 {fmtDate(po.expected_delivery_date)} · {peso(po.total_amount)}
-              </p>
+              </span>
 
               {po.description && <p className="text-xs">{po.description}</p>}
               {po.notes && (
@@ -290,12 +295,41 @@ function ContractCard({
               )}
 
               {(po.purchase_order_items?.length ?? 0) > 0 && (
-                <p className="text-xs opacity-80">
+                <span className="text-xs opacity-80">
                   Items:{" "}
-                  {po
-                    .purchase_order_items!.map((it) => it.item_description)
-                    .join(", ")}
-                </p>
+                  <div className="border rounded border-[#162222]/20 ">
+                    <div className="p-2 grid grid-cols-4">
+                      <div>
+                        <span>Description</span>
+                      </div>
+                      <div>
+                        <span>Quantity</span>
+                      </div>
+                      <div>
+                        <span>Price per Unit</span>
+                      </div>
+                      <div>
+                        <span>Total</span>
+                      </div>
+                    </div>
+                    {po.purchase_order_items!.map((it) => {
+                      return (
+                        <div key={it.item_id} className="p-2 grid grid-cols-4">
+                          <div>
+                            <span> {it.item_description}</span>
+                          </div>
+                          <div>
+                            <span>
+                              {it.quantity} {it.unit}
+                            </span>
+                          </div>
+                          <div>{peso(it.unit_price)}</div>
+                          <div>{peso(it.line_total)}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </span>
               )}
 
               {/* each PO has its OWN work stage and history */}

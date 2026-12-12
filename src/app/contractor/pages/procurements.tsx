@@ -166,7 +166,7 @@ export function ProcurementTable({
         <p className="text-xs">Navigate and find your next job order!</p>
       </div>
 
-      <div className="flex shrink-0 flex-wrap justify-between gap-2 border-y border-[#162222]/20 py-2">
+      <div className="flex shrink-0 flex-wrap gap-2 border-y border-[#162222]/20 py-2">
         {pills.map((b) => (
           <button
             key={b.key}
