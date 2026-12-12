@@ -213,11 +213,6 @@ export function ProcurementTable({
                 </span>
               </div>
 
-              <div className="flex gap-2 text-sm">
-                <span className="opacity-60">Budget:</span>
-                <span>{peso(p.estimated_cost)}</span>
-              </div>
-
               <span className="absolute right-0 top-0 m-2 rounded bg-black/5 px-2 py-0.5 text-xs capitalize">
                 {statusLabel(p.status)}
               </span>
