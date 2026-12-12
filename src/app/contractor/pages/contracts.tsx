@@ -232,11 +232,11 @@ function ContractCard({
         <div className="text-sm">Contract #{contract.contract_id}</div>
       </div>
 
-      <div className="grid w-full grid-cols-3 overflow-auto rounded-2xl border border-[#162222]/20">
+      <div className="grid w-full grid-cols-3 overflow-auto rounded border border-[#162222]/20">
         {summary.map((s) => (
           <div
             key={s.label}
-            className="border-r border-[#162222]/20 px-2 py-5 text-sm last:border-0">
+            className="border-r border-[#162222]/20 px-2 py-5 text-sm last:border-0 flex flex-col">
             <span className="text-xs opacity-60">{s.label}</span>
             <span className="capitalize">{s.content}</span>
           </div>
