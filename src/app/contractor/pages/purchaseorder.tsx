@@ -118,29 +118,23 @@ export function PurchaseOrders() {
                   return (
                     <button
                       key={p.po_id}
+                      type="button"
+                      onClick={() => setActivePO(i)}
                       className={`relative flex min-h-28 w-full shrink-0 flex-col gap-2 rounded-xl border p-2 text-left transition-colors hover:bg-(--muted)/20 ${
-                        p.po_id === i
+                        activePO === i
                           ? "border-[#2E7D52] bg-[#2E7D52]/5"
                           : "border-[#162222]/30"
-                      }`}
-                      onClick={() => setActivePO(i)}>
-                      <div className="text-xs font-bold flex justify-between">
-                        <div>{p.title}</div>
-                        <div className="text-sm">
-                          <p>{peso(p.total_amount)}</p>
-                        </div>
+                      }`}>
+                      {/* pr-24 leaves room for the status badge in the corner */}
+                      <div className="min-w-0 pr-24">
+                        <p className="text-xs opacity-60">{p.po_number}</p>
+                        <p className="text-sm font-bold">{p.title}</p>
+                        <p className="text-xs opacity-60">
+                          {p.developer_table?.developer_name}
+                        </p>
                       </div>
-                      <div className="flex w-full gap-2 text-xs justify-between">
-                        <div className="flex gap-2">
-                          <div>
-                            <p>{p.po_number}</p>
-                          </div>
-                          -
-                          <div>
-                            <p>{p.developer_table?.developer_name}</p>
-                          </div>
-                        </div>
-                        <div>
+                      <div className="flex w-full justify-between gap-2 text-xs">
+                        <span className="opacity-60">
                           {p.order_date
                             ? new Date(p.order_date).toLocaleDateString(
                                 "en-PH",
@@ -152,9 +146,9 @@ export function PurchaseOrders() {
                                 },
                               )
                             : "-"}
-                        </div>
+                        </span>
                       </div>
-                      <span className="rounded bg-black/5 font-bold px-2 py-1 w-fit text-xs capitalize">
+                      <span className="absolute right-0 top-0 m-2 rounded bg-black/5 px-2 py-0.5 text-xs capitalize">
                         {statusLabel(p.status)}
                       </span>
                     </button>
@@ -214,64 +208,62 @@ function PurchaseOrderCard({
 
   return (
     <div>
-      <div>
-        {purchaseOrder
-          .filter((p, i) => i === activePO)
-          .map((p) => {
-            return (
-              <a key={p.title} className="p-4 gap-2 flex flex-col">
-                <div className="flex w-full justify-between">
-                  <div>
-                    <p className="text-lg">{p.title}</p>
-                    <p className="text-sm">
-                      {" "}
-                      {p.developer_table?.developer_name}
-                    </p>
-                  </div>
-                  <div className="text-sm">{p.po_number}</div>
+      {purchaseOrder
+        .filter((p, i) => i === activePO)
+        .map((p) => {
+          return (
+            <a key={p.title} className="p-4 gap-2 flex flex-col">
+              <div className="flex w-full justify-between">
+                <div>
+                  <p className="text-lg">{p.title}</p>
+                  <p className="text-sm">
+                    {" "}
+                    {p.developer_table?.developer_name}
+                  </p>
                 </div>
-                <div className="grid grid-cols-3 w-full rounded-2xl border border-[#162222]/20 overflow-auto">
-                  {list.map((l) => {
-                    return (
-                      <div
-                        key={l.label}
-                        className="border-r border-[#162222]/20 px-2 py-5 last:border-0 text-sm gap-2 flex flex-col">
-                        <div>
-                          <span className="text-[#162222]/50">{l.label}</span>
-                        </div>
-                        <div>{l.content}</div>
+                <div className="text-sm">{p.po_number}</div>
+              </div>
+              <div className="grid grid-cols-3 w-full rounded border border-[#162222]/20 overflow-auto">
+                {list.map((l) => {
+                  return (
+                    <div
+                      key={l.label}
+                      className="border-r border-[#162222]/20 px-2 py-5 last:border-0 text-sm gap-2 flex flex-col">
+                      <div>
+                        <span className="text-[#162222]/50">{l.label}</span>
                       </div>
-                    );
-                  })}
-                </div>
+                      <div>{l.content}</div>
+                    </div>
+                  );
+                })}
+              </div>
 
-                <div className="flex flex-col">
-                  <span>Items required by contract</span>
-                  <span className="text-xs">
-                    Review the ordered scope and quantities.
-                  </span>
+              <div className="flex flex-col">
+                <span>Items required for work</span>
+                <span className="text-xs">
+                  Review the ordered scope and quantities.
+                </span>
+              </div>
+              <div className="grid grid-cols-12 w-full">
+                <div className="col-span-7">
+                  <span>ITEM / SPECIFICATION</span>
                 </div>
-                <div className="grid grid-cols-12 w-full">
-                  <div className="col-span-7">
-                    <span>ITEM / SPECIFICATION</span>
-                  </div>
-                  <div>
-                    <span>QTY</span>
-                  </div>
-                  <div className="col-span-2">
-                    <span>UNIT PRICE</span>
-                  </div>
-                  <div className="col-span-2">
-                    <span>TOTAL</span>
-                  </div>
+                <div>
+                  <span>QTY</span>
                 </div>
+                <div className="col-span-2">
+                  <span>UNIT PRICE</span>
+                </div>
+                <div className="col-span-2">
+                  <span>TOTAL</span>
+                </div>
+              </div>
+              <div className="border border-[#162222]/20 rounded p-2">
                 {/* <span>{items.length} line items</span> */}
                 <div className="flex flex-col gap-2">
                   {items.map((p) => {
                     return (
-                      <div
-                        key={p.item_id}
-                        className="border border-[#162222]/20 rounded p-2 py-5 grid grid-cols-12">
+                      <div key={p.item_id} className="grid grid-cols-12 ">
                         <div className="col-span-7">{p.item_description}</div>
                         <div className="text-sm text-[#162222]/50">
                           {p.quantity} {p.unit}
@@ -284,10 +276,10 @@ function PurchaseOrderCard({
                     );
                   })}
                 </div>
-              </a>
-            );
-          })}
-      </div>
+              </div>
+            </a>
+          );
+        })}
     </div>
   );
 }
